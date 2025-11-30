@@ -1,0 +1,29 @@
+# Deep Reinforcement Learning dependencies
+# HalfCheetah-v4 MuJoCo Project
+
+# Core RL libraries
+gymnasium[mujoco]==0.29.1
+mujoco==3.1.1
+stable-baselines3==2.2.1
+
+# PyTorch (CPU version, change to torch-cuda for GPU)
+torch>=2.0.0
+
+# Visualization and logging
+matplotlib>=3.7.0
+tensorboard>=2.14.0
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Progress bar
+tqdm>=4.65.0
+rich>=13.0.0
+
+# For video recording (optional)
+imageio>=2.31.0
+imageio-ffmpeg>=0.4.8
+
+# Development tools (optional)
+ipython>=8.0.0
+jupyter>=1.0.0
+

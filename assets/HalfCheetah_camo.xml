@@ -1,0 +1,13 @@
+<mujoco model="HalfCheetah">
+  <worldbody>
+    <body name="torso" pos="0 0 0.5">
+      <geom type="capsule" size="0.1 0.05" rgba="0.3 0.4 0.3 1"/>
+      <body name="thigh1" pos="0.2 0 0">
+        <geom type="capsule" size="0.05 0.02" rgba="0.2 0.4 0.2 1"/>
+      </body>
+      <body name="thigh2" pos="-0.2 0 0">
+        <geom type="capsule" size="0.05 0.02" rgba="0.2 0.4 0.2 1"/>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>
