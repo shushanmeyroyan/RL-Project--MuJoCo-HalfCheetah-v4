@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
 """
-BEFORE vs AFTER Comparison Demo for Presentation
-Shows the dramatic difference between:
-  - UNTRAINED agent (random actions, falling, flailing)
-  - TRAINED agent (smooth running)
-
-Perfect for demonstrating to your professor!
+BEFORE vs AFTER Comparison Demo
+Beautiful cheetah-themed visualization!
 
 Usage:
     python demo_comparison.py
@@ -31,147 +27,155 @@ from stable_baselines3 import PPO, SAC, TD3, DDPG
 ALGORITHMS = {"PPO": PPO, "SAC": SAC, "TD3": TD3, "DDPG": DDPG}
 
 
-class ComparisonDemo:
-    """Side-by-side comparison of untrained vs trained agent."""
+class CheetahVisualizer:
+    """Beautiful cheetah-themed visualization."""
     
     def __init__(self):
+        # Cheetah color palette
         self.colors = {
-            'bg': '#0f0f1a',
-            'panel': '#1a1a2e',
-            'red': '#ff4757',
-            'green': '#2ed573',
-            'blue': '#3742fa',
-            'yellow': '#ffa502',
-            'text': '#ffffff',
-            'text_dim': '#747d8c',
+            'bg_dark': '#1A1208',
+            'bg_medium': '#2C1810',
+            'panel': '#3D2914',
+            'golden': '#D4A84B',
+            'tan': '#C4956A',
+            'cream': '#F5E6C8',
+            'orange': '#E8913A',
+            'amber': '#FFBF47',
+            'text_dim': '#8B7355',
+            'reward_positive': '#2ed573',
+            'reward_negative': '#ff4757',
+            'border': '#5C4A32',
         }
         
-        # Tracking data
         self.untrained_rewards = []
         self.trained_rewards = []
-        self.untrained_velocities = []
-        self.trained_velocities = []
         
     def setup_figure(self):
-        """Create the comparison figure."""
+        """Create the figure."""
         plt.style.use('dark_background')
-        self.fig = plt.figure(figsize=(18, 10), facecolor=self.colors['bg'])
         
-        # Title
+        self.fig = plt.figure(figsize=(18, 10), facecolor=self.colors['bg_dark'])
+        
+        # Simple title
         self.fig.suptitle(
-            'BEFORE vs AFTER Training Comparison',
-            fontsize=20, fontweight='bold', color=self.colors['yellow'], y=0.98
+            'BEFORE   vs   AFTER   Training',
+            fontsize=22, 
+            fontweight='bold', 
+            color=self.colors['golden'],
+            y=0.96,
+            fontfamily='serif'
         )
         
-        gs = GridSpec(3, 2, figure=self.fig, hspace=0.3, wspace=0.15,
-                      left=0.05, right=0.95, top=0.92, bottom=0.08)
+        gs = GridSpec(3, 2, figure=self.fig, hspace=0.22, wspace=0.1,
+                      left=0.04, right=0.96, top=0.90, bottom=0.06)
         
-        # Left side: UNTRAINED
+        # UNTRAINED (left)
         self.ax_untrained = self.fig.add_subplot(gs[0:2, 0])
-        self.ax_untrained.set_facecolor(self.colors['panel'])
+        self.ax_untrained.set_facecolor(self.colors['bg_medium'])
         self.ax_untrained.axis('off')
-        self.ax_untrained.set_title('UNTRAINED (Random Actions)', 
-                                     fontsize=16, color=self.colors['red'], 
-                                     fontweight='bold', pad=10)
         
-        # Right side: TRAINED  
+        # TRAINED (right)
         self.ax_trained = self.fig.add_subplot(gs[0:2, 1])
-        self.ax_trained.set_facecolor(self.colors['panel'])
+        self.ax_trained.set_facecolor(self.colors['bg_medium'])
         self.ax_trained.axis('off')
-        self.ax_trained.set_title('TRAINED Agent', 
-                                   fontsize=16, color=self.colors['green'],
-                                   fontweight='bold', pad=10)
         
-        # Bottom left: Untrained stats
+        # Stats panels
         self.ax_stats_untrained = self.fig.add_subplot(gs[2, 0])
         self.ax_stats_untrained.set_facecolor(self.colors['panel'])
-        self._style_axis(self.ax_stats_untrained)
+        self._style_stats(self.ax_stats_untrained)
         
-        # Bottom right: Trained stats
         self.ax_stats_trained = self.fig.add_subplot(gs[2, 1])
         self.ax_stats_trained.set_facecolor(self.colors['panel'])
-        self._style_axis(self.ax_stats_trained)
+        self._style_stats(self.ax_stats_trained)
         
         plt.ion()
         self.fig.canvas.draw()
         plt.pause(0.01)
-        
-    def _style_axis(self, ax):
+    
+    def _style_stats(self, ax):
         for spine in ax.spines.values():
-            spine.set_color(self.colors['text_dim'])
-        ax.tick_params(colors=self.colors['text_dim'])
+            spine.set_color(self.colors['border'])
+            spine.set_linewidth(2)
+        ax.tick_params(colors=self.colors['text_dim'], labelsize=9)
         
     def update(self, untrained_frame, trained_frame, 
                untrained_reward, trained_reward,
                untrained_vel, trained_vel,
                untrained_total, trained_total, step):
-        """Update the comparison display."""
         
         self.untrained_rewards.append(untrained_reward)
         self.trained_rewards.append(trained_reward)
-        self.untrained_velocities.append(untrained_vel)
-        self.trained_velocities.append(trained_vel)
         
-        # Update frames
+        # UNTRAINED frame
         self.ax_untrained.clear()
-        self.ax_untrained.set_facecolor(self.colors['panel'])
+        self.ax_untrained.set_facecolor(self.colors['bg_medium'])
         self.ax_untrained.axis('off')
         self.ax_untrained.imshow(untrained_frame)
+        
         self.ax_untrained.set_title(
-            f'UNTRAINED - Step {step} | Total: {untrained_total:+.0f}',
-            fontsize=14, color=self.colors['red'], fontweight='bold', pad=8
+            f'UNTRAINED  •  Step {step}  •  Total: {untrained_total:+.0f}',
+            fontsize=14, 
+            color=self.colors['reward_negative'] if untrained_total < 0 else self.colors['cream'], 
+            fontweight='bold', 
+            pad=10,
+            fontfamily='serif'
         )
         
+        # TRAINED frame
         self.ax_trained.clear()
-        self.ax_trained.set_facecolor(self.colors['panel'])
+        self.ax_trained.set_facecolor(self.colors['bg_medium'])
         self.ax_trained.axis('off')
         self.ax_trained.imshow(trained_frame)
+        
         self.ax_trained.set_title(
-            f'TRAINED - Step {step} | Total: {trained_total:+.0f}',
-            fontsize=14, color=self.colors['green'], fontweight='bold', pad=8
+            f'TRAINED  •  Step {step}  •  Total: {trained_total:+.0f}',
+            fontsize=14, 
+            color=self.colors['reward_positive'] if trained_total > 0 else self.colors['cream'],
+            fontweight='bold', 
+            pad=10,
+            fontfamily='serif'
         )
         
-        # Update stats - Untrained
-        self.ax_stats_untrained.clear()
-        self.ax_stats_untrained.set_facecolor(self.colors['panel'])
-        self._style_axis(self.ax_stats_untrained)
-        
-        if len(self.untrained_rewards) > 1:
-            x = range(len(self.untrained_rewards[-100:]))
-            y = self.untrained_rewards[-100:]
-            colors = [self.colors['green'] if r >= 0 else self.colors['red'] for r in y]
-            self.ax_stats_untrained.bar(x, y, color=colors, alpha=0.7, width=1.0)
-            self.ax_stats_untrained.axhline(y=0, color=self.colors['text_dim'], linewidth=0.5)
-            self.ax_stats_untrained.set_title(
-                f'Velocity: {untrained_vel:+.1f} m/s | Reward: {untrained_reward:+.2f}',
-                fontsize=11, color=self.colors['red'], pad=5
-            )
-        
-        # Update stats - Trained
-        self.ax_stats_trained.clear()
-        self.ax_stats_trained.set_facecolor(self.colors['panel'])
-        self._style_axis(self.ax_stats_trained)
-        
-        if len(self.trained_rewards) > 1:
-            x = range(len(self.trained_rewards[-100:]))
-            y = self.trained_rewards[-100:]
-            colors = [self.colors['green'] if r >= 0 else self.colors['red'] for r in y]
-            self.ax_stats_trained.bar(x, y, color=colors, alpha=0.7, width=1.0)
-            self.ax_stats_trained.axhline(y=0, color=self.colors['text_dim'], linewidth=0.5)
-            self.ax_stats_trained.set_title(
-                f'Velocity: {trained_vel:+.1f} m/s | Reward: {trained_reward:+.2f}',
-                fontsize=11, color=self.colors['green'], pad=5
-            )
+        # Update stats
+        self._update_stats(self.ax_stats_untrained, self.untrained_rewards, 
+                          untrained_vel, untrained_reward)
+        self._update_stats(self.ax_stats_trained, self.trained_rewards,
+                          trained_vel, trained_reward)
         
         self.fig.canvas.draw_idle()
         self.fig.canvas.flush_events()
+    
+    def _update_stats(self, ax, rewards, velocity, current_reward):
+        ax.clear()
+        ax.set_facecolor(self.colors['panel'])
+        self._style_stats(ax)
+        
+        if len(rewards) > 1:
+            display_rewards = list(rewards)[-60:]
+            x = range(len(display_rewards))
+            
+            colors = [self.colors['reward_positive'] if r >= 0 else self.colors['reward_negative'] 
+                     for r in display_rewards]
+            
+            ax.bar(x, display_rewards, color=colors, alpha=0.85, width=1.0,
+                  edgecolor=self.colors['border'], linewidth=0.2)
+            
+            ax.axhline(y=0, color=self.colors['tan'], linewidth=1, alpha=0.5)
+            
+            if display_rewards:
+                ax.axhline(y=display_rewards[-1], color=self.colors['amber'], 
+                          linewidth=2, linestyle='--', alpha=0.7)
+        
+        ax.set_title(
+            f'Velocity: {velocity:+.1f} m/s   |   Reward: {current_reward:+.2f}',
+            fontsize=11, color=self.colors['cream'], fontweight='bold',
+            fontfamily='serif', pad=8
+        )
+        ax.grid(True, axis='y', alpha=0.2, color=self.colors['tan'], linestyle=':')
         
     def reset_episode(self):
-        """Reset for new episode."""
         self.untrained_rewards = []
         self.trained_rewards = []
-        self.untrained_velocities = []
-        self.trained_velocities = []
         
     def close(self):
         plt.ioff()
@@ -179,10 +183,8 @@ class ComparisonDemo:
 
 
 def find_model():
-    """Find a trained model automatically."""
     models_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "models")
     patterns = ["**/best_model.zip", "**/final_model.zip"]
-    
     for pattern in patterns:
         files = glob.glob(os.path.join(models_dir, pattern), recursive=True)
         if files:
@@ -191,59 +193,42 @@ def find_model():
 
 
 def load_model(model_path):
-    """Load trained model."""
     path_lower = model_path.lower()
     for algo_name, algo_class in ALGORITHMS.items():
         if algo_name.lower() in path_lower:
             if not model_path.endswith('.zip'):
                 model_path += '.zip'
             return algo_class.load(model_path), algo_name
-    
-    # Default to PPO if can't detect
     return PPO.load(model_path), "PPO"
 
 
 def run_comparison(model_path: str = None, n_episodes: int = 2, fps: int = 30):
-    """
-    Run side-by-side comparison of untrained vs trained agent.
-    """
-    print("=" * 70)
-    print("  BEFORE vs AFTER Training Comparison Demo")
-    print("=" * 70)
+    """Run the comparison demo."""
     
-    # Find model if not provided
+    print("\n" + "=" * 60)
+    print("   Before vs After Training Demo")
+    print("=" * 60)
+    
     if model_path is None:
         model_path = find_model()
         if model_path is None:
-            print("\n  No trained model found!")
-            print("  Running UNTRAINED only demo...\n")
-            run_untrained_only(n_episodes, fps)
+            print("   No model found! Use --untrained-only")
             return
     
-    # Load trained model
     model, algo_name = load_model(model_path)
-    print(f"  Trained Model: {algo_name}")
-    print(f"  Path: {model_path}")
+    print(f"   Model: {algo_name}")
+    print("=" * 60)
     
-    # Create two environments
     env_untrained = gym.make("HalfCheetah-v4", render_mode="rgb_array")
     env_trained = gym.make("HalfCheetah-v4", render_mode="rgb_array")
     
-    print(f"  Episodes: {n_episodes}")
-    print("=" * 70)
-    print("\n  Watch the DRAMATIC difference!\n")
-    print("  LEFT: Random actions (falling, flailing)")
-    print("  RIGHT: Trained policy (smooth running)\n")
-    
-    # Create visualizer
-    demo = ComparisonDemo()
+    demo = CheetahVisualizer()
     demo.setup_figure()
     
     frame_delay = 1.0 / fps
     
     try:
         for episode in range(n_episodes):
-            # Reset both environments with same seed for fair comparison
             seed = np.random.randint(0, 10000)
             obs_untrained, _ = env_untrained.reset(seed=seed)
             obs_trained, _ = env_trained.reset(seed=seed)
@@ -252,17 +237,15 @@ def run_comparison(model_path: str = None, n_episodes: int = 2, fps: int = 30):
             
             done_untrained = False
             done_trained = False
-            
             untrained_total = 0
             trained_total = 0
             step = 0
             
-            print(f"  Episode {episode + 1}/{n_episodes}")
+            print(f"\n   Episode {episode + 1}/{n_episodes}")
             
             while not (done_untrained and done_trained):
                 step += 1
                 
-                # UNTRAINED: Random actions
                 if not done_untrained:
                     action_untrained = env_untrained.action_space.sample()
                     obs_untrained, reward_untrained, term_u, trunc_u, _ = env_untrained.step(action_untrained)
@@ -275,7 +258,6 @@ def run_comparison(model_path: str = None, n_episodes: int = 2, fps: int = 30):
                     vel_untrained = 0
                     frame_untrained = env_untrained.render()
                 
-                # TRAINED: Policy actions
                 if not done_trained:
                     action_trained, _ = model.predict(obs_trained, deterministic=True)
                     obs_trained, reward_trained, term_t, trunc_t, _ = env_trained.step(action_trained)
@@ -288,7 +270,6 @@ def run_comparison(model_path: str = None, n_episodes: int = 2, fps: int = 30):
                     vel_trained = 0
                     frame_trained = env_trained.render()
                 
-                # Update display
                 demo.update(
                     frame_untrained, frame_trained,
                     reward_untrained, reward_trained,
@@ -299,22 +280,17 @@ def run_comparison(model_path: str = None, n_episodes: int = 2, fps: int = 30):
                 
                 plt.pause(frame_delay)
             
-            print(f"    Untrained Total: {untrained_total:+.1f}")
-            print(f"    Trained Total:   {trained_total:+.1f}")
-            print(f"    Improvement:     {trained_total - untrained_total:+.1f} ({(trained_total/max(abs(untrained_total), 1))*100:+.0f}%)\n")
+            print(f"      Untrained: {untrained_total:+.0f}")
+            print(f"      Trained:   {trained_total:+.0f}")
+            print(f"      Improvement: {trained_total - untrained_total:+.0f}")
         
-        print("=" * 70)
-        print("  Demo Complete!")
-        print("  Notice how the trained agent runs smoothly while")
-        print("  the untrained agent falls and flails randomly.")
-        print("=" * 70)
-        
-        print("\n  Close the window to exit...")
+        print("\n" + "=" * 60)
+        print("   Close window to exit...")
         plt.ioff()
         plt.show()
         
     except KeyboardInterrupt:
-        print("\n  Demo stopped.")
+        print("\n   Stopped.")
     finally:
         env_untrained.close()
         env_trained.close()
@@ -322,20 +298,25 @@ def run_comparison(model_path: str = None, n_episodes: int = 2, fps: int = 30):
 
 
 def run_untrained_only(n_episodes: int = 2, fps: int = 30):
-    """Show only untrained agent behavior (for when no model exists)."""
-    print("\n  Showing UNTRAINED agent only (random actions)")
-    print("  This demonstrates what the agent looks like BEFORE training.\n")
+    """Show only untrained agent."""
+    print("\n   Showing UNTRAINED agent only\n")
     
     env = gym.make("HalfCheetah-v4", render_mode="rgb_array")
     
+    colors = {
+        'bg': '#1A1208', 'panel': '#3D2914', 'golden': '#D4A84B',
+        'cream': '#F5E6C8', 'tan': '#C4956A', 'green': '#2ed573', 'red': '#ff4757',
+    }
+    
     plt.style.use('dark_background')
-    fig, (ax_frame, ax_reward) = plt.subplots(2, 1, figsize=(10, 8),
-                                               gridspec_kw={'height_ratios': [3, 1]})
-    fig.suptitle('UNTRAINED Agent - Random Actions (Falling & Flailing)', 
-                 fontsize=16, color='#ff4757', fontweight='bold')
+    fig, (ax_frame, ax_reward) = plt.subplots(2, 1, figsize=(12, 9),
+                                               gridspec_kw={'height_ratios': [3, 1]},
+                                               facecolor=colors['bg'])
+    
+    fig.suptitle('UNTRAINED Agent', fontsize=18, color=colors['golden'], 
+                 fontweight='bold', fontfamily='serif')
     
     plt.ion()
-    
     rewards = []
     frame_delay = 1.0 / fps
     
@@ -347,8 +328,6 @@ def run_untrained_only(n_episodes: int = 2, fps: int = 30):
             step = 0
             rewards = []
             
-            print(f"  Episode {episode + 1}")
-            
             while not done:
                 action = env.action_space.sample()
                 obs, reward, term, trunc, _ = env.step(action)
@@ -357,48 +336,41 @@ def run_untrained_only(n_episodes: int = 2, fps: int = 30):
                 step += 1
                 rewards.append(reward)
                 
-                # Update frame
-                ax_frame.clear()
-                ax_frame.imshow(env.render())
-                ax_frame.axis('off')
-                ax_frame.set_title(f'Step {step} | Total Reward: {total:+.0f}', 
-                                   fontsize=12, color='white')
+                frame = env.render()
                 
-                # Update reward plot
+                ax_frame.clear()
+                ax_frame.imshow(frame)
+                ax_frame.axis('off')
+                ax_frame.set_title(f'Step {step}  |  Total: {total:+.0f}', 
+                                   fontsize=14, color=colors['cream'], fontfamily='serif')
+                
                 ax_reward.clear()
-                colors = ['#2ed573' if r >= 0 else '#ff4757' for r in rewards[-50:]]
-                ax_reward.bar(range(len(rewards[-50:])), rewards[-50:], color=colors, width=1.0)
-                ax_reward.axhline(y=0, color='gray', linewidth=0.5)
-                ax_reward.set_title(f'Step Rewards (Velocity: {obs[8]:+.1f} m/s)', fontsize=10)
+                ax_reward.set_facecolor(colors['panel'])
+                bar_colors = [colors['green'] if r >= 0 else colors['red'] for r in rewards[-50:]]
+                ax_reward.bar(range(len(rewards[-50:])), rewards[-50:], color=bar_colors, width=1.0)
+                ax_reward.axhline(y=0, color=colors['tan'], linewidth=0.5)
+                ax_reward.tick_params(colors=colors['tan'])
                 
                 fig.canvas.draw_idle()
                 fig.canvas.flush_events()
                 plt.pause(frame_delay)
             
-            print(f"    Total Reward: {total:+.1f}")
+            print(f"   Episode {episode + 1}: {total:+.0f}")
         
-        print("\n  Close window to exit...")
         plt.ioff()
         plt.show()
         
-    except KeyboardInterrupt:
-        print("\n  Stopped.")
     finally:
         env.close()
         plt.close(fig)
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Before vs After Training Comparison Demo"
-    )
-    parser.add_argument("--model", "-m", type=str, default=None,
-                        help="Path to trained model (auto-detected if not provided)")
-    parser.add_argument("--episodes", "-e", type=int, default=2,
-                        help="Number of episodes to show")
-    parser.add_argument("--fps", type=int, default=30, help="Frames per second")
-    parser.add_argument("--untrained-only", action="store_true",
-                        help="Show only untrained agent")
+    parser = argparse.ArgumentParser(description="Before vs After Training Demo")
+    parser.add_argument("--model", "-m", type=str, default=None)
+    parser.add_argument("--episodes", "-e", type=int, default=2)
+    parser.add_argument("--fps", type=int, default=30)
+    parser.add_argument("--untrained-only", action="store_true")
     
     args = parser.parse_args()
     
@@ -410,4 +382,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
